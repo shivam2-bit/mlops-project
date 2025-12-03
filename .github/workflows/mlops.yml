@@ -1,0 +1,29 @@
+name: Azure ML MLOps Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Azure Login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Set up Azure ML CLI
+        run: |
+          az extension add -n ml -y
+          az configure --defaults workspace=${{ secrets.AML_WORKSPACE }} group=${{ secrets.AML_RESOURCE_GROUP }}
+
+      - name: Submit Azure ML Training Job
+        run: |
+          az ml job create --file job.yml
+
